@@ -1,0 +1,54 @@
+{
+  "model": "TinyReader (from scratch)",
+  "params_m": 6.3,
+  "args": {
+    "data": "data/raw",
+    "out": "models/tiny-reader",
+    "limit": null,
+    "arcd_repeat": 3,
+    "vocab": 12000,
+    "d_model": 256,
+    "layers": 4,
+    "heads": 4,
+    "max_len": 256,
+    "stride": 96,
+    "bs": 32,
+    "epochs": 3,
+    "lr": 0.0005,
+    "mlm_steps": 800,
+    "mlm_lr": 0.0007,
+    "threads": 4,
+    "seed": 13
+  },
+  "train_examples": 50117,
+  "features": 57188,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 4.1148,
+      "arcd_dev_em": 0.0,
+      "arcd_dev_f1": 14.82,
+      "minutes": 26.1
+    },
+    {
+      "epoch": 2,
+      "train_loss": 3.8278,
+      "arcd_dev_em": 2.02,
+      "arcd_dev_f1": 16.97,
+      "minutes": 23.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 3.5728,
+      "arcd_dev_em": 2.02,
+      "arcd_dev_f1": 13.37,
+      "minutes": 21.0
+    }
+  ],
+  "arcd_test": {
+    "n": 702,
+    "em": 0.43,
+    "f1": 14.91
+  },
+  "params_note": "reader only, without the masked-LM head used in pretraining"
+}

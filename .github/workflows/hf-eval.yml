@@ -1,0 +1,38 @@
+name: Evaluate Hugging Face readers on ARCD
+# Runs pretrained extractive-QA models from the Hugging Face Hub on the same ARCD test protocol as the
+# from-scratch reader. Results: job summary + "hf-eval" artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "Space-separated Hugging Face model ids"
+        default: "deepset/xlm-roberta-base-squad2 deepset/xlm-roberta-large-squad2"
+  push:
+    branches: [main]
+    paths: ["src/arqa/reader.py", "src/arqa/evaluate.py", ".github/workflows/hf-eval.yml"]
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      MODELS: ${{ github.event.inputs.models || 'deepset/xlm-roberta-base-squad2 deepset/xlm-roberta-large-squad2' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt
+      - run: bash scripts/download_data.sh data/raw
+      - name: Hugging Face readers
+        run: |
+          for m in $MODELS; do
+            PYTHONPATH=src python -m arqa.evaluate --reader hf --hf-model "$m"
+          done
+      - name: Summary
+        run: python scripts/summary.py reports >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hf-eval
+          path: reports/eval_*.json

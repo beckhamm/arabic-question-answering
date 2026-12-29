@@ -1,0 +1,21 @@
+{
+  "reader": "tiny-reader",
+  "arcd_test_questions": 702,
+  "passage_pool": 460,
+  "retrieval_bm25": {
+    "recall@1": 0.708,
+    "recall@3": 0.8903,
+    "recall@5": 0.9231,
+    "recall@10": 0.9473
+  },
+  "reading_with_gold_paragraph": {
+    "n": 702,
+    "em": 0.43,
+    "f1": 14.84
+  },
+  "open_domain_top3": {
+    "em": 0.43,
+    "f1": 7.51,
+    "k": 3
+  }
+}

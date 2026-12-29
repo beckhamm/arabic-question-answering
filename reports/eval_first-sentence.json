@@ -1,0 +1,21 @@
+{
+  "reader": "first_sentence",
+  "arcd_test_questions": 702,
+  "passage_pool": 460,
+  "retrieval_bm25": {
+    "recall@1": 0.708,
+    "recall@3": 0.8903,
+    "recall@5": 0.9231,
+    "recall@10": 0.9473
+  },
+  "reading_with_gold_paragraph": {
+    "n": 702,
+    "em": 1.0,
+    "f1": 14.05
+  },
+  "open_domain_top3": {
+    "em": 0.71,
+    "f1": 10.87,
+    "k": 3
+  }
+}
