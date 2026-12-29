@@ -46,3 +46,28 @@ def test_overfits_two_questions(squad_file):
 def test_shipped_model_answers_a_simple_question():
     out = TinyQA().answer("متى تأسست جامعة القاهرة؟", "تأسست جامعة القاهرة عام 1908 باسم الجامعة المصرية.")
     assert out["answer"] and out["end"] > out["start"]
+
+
+def test_hf_reader_with_a_tiny_random_model(squad_file, tmp_path):
+    """Exercise HFQA's windowing and span decoding offline, with a random BERT and a locally trained tokenizer."""
+    from transformers import BertConfig, BertForQuestionAnswering, PreTrainedTokenizerFast
+
+    from arqa.reader import HFQA
+
+    ex = trainable(load_squad(squad_file))
+    bpe = build_tokenizer([e.context for e in ex] + [e.question for e in ex], vocab_size=200)
+    bpe.save(str(tmp_path / "tok.json"))
+    tok = PreTrainedTokenizerFast(tokenizer_file=str(tmp_path / "tok.json"), pad_token="[PAD]", cls_token="[CLS]",
+                                  sep_token="[SEP]", unk_token="[UNK]", mask_token="[MASK]")
+    tok._tokenizer.post_processor = __import__("tokenizers").processors.TemplateProcessing(
+        single="[CLS] $A [SEP]", pair="[CLS] $A [SEP] $B:1 [SEP]:1", special_tokens=[("[CLS]", 2), ("[SEP]", 3)])
+    model = BertForQuestionAnswering(BertConfig(vocab_size=tok.vocab_size, hidden_size=32, num_hidden_layers=1,
+                                                num_attention_heads=2, intermediate_size=64,
+                                                max_position_embeddings=128))
+    qa = HFQA("local-random", max_len=48, stride=16, model=model, tokenizer=tok)
+    long_ex = ex[0]
+    long_ex.context = long_ex.context * 4
+    outs = qa.answer_batch(ex)
+    assert len(outs) == len(ex)
+    for o, e in zip(outs, ex):
+        assert e.context[o["start"]:o["end"]] == o["answer"] and o["answer"]
