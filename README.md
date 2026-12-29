@@ -22,9 +22,14 @@
 | Reader | F1, gold paragraph | EM, gold paragraph | F1, open (BM25 top 3) |
 |---|---|---|---|
 | First sentence of the paragraph | 14.1 | 1.0 | 10.9 |
-| **Best-overlap sentence** (heuristic, offline fallback) | **26.6** | 2.0 | **22.2** |
+| Best-overlap sentence (heuristic, offline fallback) | 26.6 | 2.0 | 22.2 |
 | TinyReader, 6.3M-parameter Transformer trained from scratch here | 14.8 | 0.4 | 7.5 |
-| Hugging Face readers | filled in by the [`hf-eval`](.github/workflows/hf-eval.yml) workflow | | |
+| Hugging Face `deepset/xlm-roberta-base-squad2` (default) | 60.9 | 29.2 | 52.0 |
+| **Hugging Face `deepset/xlm-roberta-large-squad2`** | **69.6** | **36.6** | **60.2** |
+
+The two Hugging Face rows come from the [`hf-eval`](.github/workflows/hf-eval.yml) workflow on GitHub Actions. Both
+models were fine-tuned on English SQuAD 2.0 only, so these are zero-shot Arabic scores; the large model is the
+better reader, the base model the faster default.
 
 **Retrieval:** BM25 puts the right paragraph first for 70.8% of questions and in the top 3 for **89.0%**
 (top 10: 94.7%), out of 460 paragraphs.
@@ -33,9 +38,10 @@
 **What the from-scratch experiment shows.** A 6.3M-parameter Transformer trained only on this data, with a short
 masked-language-model warm-up, does not beat a word-overlap heuristic: it scores 14.8 F1 on ARCD and only 12.6 F1
 on a sample of its own (machine-translated) training questions, so it is underfitting rather than overfitting.
-Extractive QA needs language knowledge that ~50k questions cannot teach from zero, which is why the service uses a
-pretrained Hugging Face model by default. The experiment, its logs (`reports/tiny_reader_metrics.json`) and every
-prediction (`reports/tiny_reader_predictions.jsonl`) are kept because the negative result is the point.
+A pretrained multilingual model reaches 69.6 F1 with no Arabic QA training at all. Extractive QA needs language
+knowledge that ~50k questions cannot teach from zero, which is why the service uses a pretrained Hugging Face model
+by default. The experiment, its logs (`reports/tiny_reader_metrics.json`) and every prediction
+(`reports/tiny_reader_predictions.jsonl`) are kept because the negative result is the point.
 
 ## How it works
 
